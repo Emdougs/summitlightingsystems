@@ -1,3 +1,7 @@
+# 2026-12-17: Track Lighting and Smart LED Kits in the menus
+
+- Header nav, mobile menu and footer now say "Track Lighting" (`/permanent-lighting/`) and "Smart LED Kits" (`/smart-permanent-lighting/`). URLs, titles, meta descriptions and H1s are unchanged. The Track Lighting page eyebrow now reads "Chromaglow Pro track lighting".
+
 # 2026-12-17: Smart permanent lighting page
 
 - New page `/smart-permanent-lighting/` for the smart LED systems we also install (Govee, Eufy and similar): bracket install, pricing, a fair comparison with Chromaglow Pro (four to-scale illustrations in `Assets/compare/` plus a table), and three FAQs. JSON-LD: Service with two Offers, FAQPage, BreadcrumbList.
