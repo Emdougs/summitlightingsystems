@@ -1,3 +1,11 @@
+# 2026-12-17: Smart permanent lighting page
+
+- New page `/smart-permanent-lighting/` for the smart LED systems we also install (Govee, Eufy and similar): bracket install, pricing, a fair comparison with Chromaglow Pro (four to-scale illustrations in `Assets/compare/` plus a table), and three FAQs. JSON-LD: Service with two Offers, FAQPage, BreadcrumbList.
+- Home, About and FAQ copy now says Chromaglow Pro is our main system and we also install smart LED systems. Home gets a slim strip above the CTA band linking to the new page. FAQ gets a new question about Govee and Eufy (visible list and JSON-LD).
+- Footer "Explore" lists link to the new page on every page. Added to `sitemap.xml`.
+- Quote form's hidden estimate now uses the Quote Calculator logic (`CALC` in `site.js`) and includes the floor price.
+- Bumped `site.css` and `site.js` cache versions to `v=20261217`.
+
 # Site Update — UX, Trust, Accessibility Pass
 
 This pass implements the seven prioritised improvements from the design critique. Everything stays in vanilla HTML / CSS / JS — no new dependencies, no build step.

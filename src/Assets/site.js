@@ -169,25 +169,30 @@ const track = (event, params) => { if (window.fbq) fbq('track', event, params); 
 const LEADS_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxmkOOtbQKLTS_U4aE8Z0i6Zss-ouZPL72mJyjDqZlZzmqz7xfY3PRrU_8xc8QbucnEqQ/exec';
 const quoteForm = document.getElementById('quote-form');
 if (quoteForm) {
-  /* Roofline sizer + internal estimate.
-     Pricing model (from internal quote calculator):
-     - Lights:  (ft × 1.1) / 25 pcs × $260  = $11.44/ft
-     - Track:   (ft × 1.1) / 3 pcs × $11.50 = $4.22/ft
-     - Cable:   ft × $1.15                  = $1.15/ft
-     - Power supply: $575 per 300 ft run
-     - Misc materials: $200
-     - Lift (non-ladder access): $725
-     Quote = 2 × material cost; shown as a −10% / +15% range.
+  /* Instant estimate: same logic as the Quote Calculator (Google Sheet,
+     template + lookups tabs, rates checked 2026-12-17). Assumes standard
+     13/16 hat track, one outdoor1 power supply and no extension cable.
+     If the rates on the lookups tab change, update CALC to match.
      The price never appears on the page. It rides along with the submission
      so we can reply fast, and only when the visitor actually used the sizer. */
-  const PER_FT = (1.1/25)*260 + (1.1/3)*11.5 + 1.15;
-  const PSU = 575, MISC = 200, LIFT = 725;
-
+  const CALC = {
+    lightReel: 220.60,   // 25 ft reel
+    trackPiece: 9.80,    // 13/16 hat track standard, 3 ft piece
+    psu: 487.60,         // outdoor1
+    misc: 200, tax: 0.12, boom: 750, waste: 1.1,
+    crewRate: 60, ftPerHour: 25, setupHours: 4,
+    overhead: 0.10, floorProfit: 0.10, suggestedProfit: 0.25, topMultiple: 2,
+  };
+  const sheetRound = (x, step) => Math.floor(x / step + 0.5) * step;  // Sheets ROUND(x,-2)
   const estimateRange = (ft, ladderAccess) => {
-    const materials = ft*PER_FT + MISC + Math.ceil(ft/300)*PSU + (ladderAccess ? 0 : LIFT);
-    const quote = materials * 2;
-    const round100 = v => Math.round(v/100)*100;
-    return { low: round100(quote*0.9), high: round100(quote*1.15) };
+    const c = CALC;
+    const sub = (ft * c.waste / 25) * c.lightReel + (ft * c.waste / 3) * c.trackPiece + c.psu + c.misc;
+    const materials = sub * (1 + c.tax) + (ladderAccess ? 0 : c.boom);
+    const labour = Math.round((c.setupHours + ft / c.ftPerHour) * c.crewRate);
+    const floor = Math.ceil((materials + labour) / (1 - c.overhead - c.floorProfit) / 100) * 100;
+    const top = Math.max(sheetRound(materials * c.topMultiple, 100), floor);
+    const suggested = Math.max(floor, Math.min(sheetRound((materials + labour) / (1 - c.overhead - c.suggestedProfit), 100), top));
+    return { floor, low: suggested, high: top };
   };
 
   const ftRange = document.getElementById('ftRange');
@@ -234,7 +239,7 @@ if (quoteForm) {
     /* capture the estimate before the form resets */
     const quoted = sizerUsed ? estimateRange(+ftRange.value, accessLadder.checked) : null;
     estimateField.value = quoted
-      ? ftRange.value + ' ft, ' + accessText() + ', estimate ' + fmt(quoted.low) + '–' + fmt(quoted.high)
+      ? ftRange.value + ' ft, ' + accessText() + ', estimate ' + fmt(quoted.low) + ' to ' + fmt(quoted.high) + ' (floor ' + fmt(quoted.floor) + ')'
       : 'Sizer not used';
     try{
       const data = new FormData(quoteForm);
